@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LeadPilot — HSR Motors</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0b0f;
+    --surface: #13141a;
+    --surface2: #1c1e27;
+    --surface3: #252835;
+    --border: #2a2d3e;
+    --accent: #e8534a;
+    --accent2: #f4a742;
+    --accent3: #4ade80;
+    --accent4: #60a5fa;
+    --text: #f0f1f5;
+    --text2: #8b8fa8;
+    --text3: #5a5e75;
+    --new: #60a5fa;
+    --contacted: #f4a742;
+    --qualified: #4ade80;
+    --notinterested: #e8534a;
+    --closed: #a78bfa;
+    --followup: #34d399;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    overflow: hidden;
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: 220px;
+    min-width: 220px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    position: fixed;
+    left: 0; top: 0;
+    z-index: 100;
+  }
+  .logo {
+    padding: 24px 20px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .logo-text {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 20px;
+    color: var(--text);
+    letter-spacing: -0.5px;
+  }
+  .logo-sub {
+    font-size: 11px;
+    color: var(--text3);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+  .logo-badge {
+    display: inline-block;
+    background: var(--accent);
+    color: white;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 20px;
+    margin-left: 6px;
+    vertical-align: middle;
+    letter-spacing: 0.5px;
+  }
+  .nav { padding: 16px 12px; flex: 1; }
+  .nav-section { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 1.5px; margin: 16px 8px 8px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 10px; border-radius: 8px;
+    font-size: 13.5px; color: var(--text2);
+    cursor: pointer; transition: all 0.15s;
+    margin-bottom: 2px; position: relative;
+  }
+  .nav-item:hover { background: var(--surface2); color: var(--text); }
+  .nav-item.active { background: var(--surface3); color: var(--text); }
+  .nav-item.active::before {
+    content: ''; position: absolute; left: 0; top: 50%;
+    transform: translateY(-50%); width: 3px; height: 18px;
+    background: var(--accent); border-radius: 0 3px 3px 0;
+  }
+  .nav-icon { font-size: 16px; width: 20px; text-align: center; }
+  .nav-badge {
+    margin-left: auto; background: var(--accent);
+    color: white; font-size: 10px; font-weight: 700;
+    padding: 1px 6px; border-radius: 10px;
+  }
+  .sidebar-footer {
+    padding: 16px; border-top: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; color: white;
+    flex-shrink: 0;
+  }
+  .user-name { font-size: 13px; font-weight: 500; }
+  .user-role { font-size: 11px; color: var(--text3); }
+
+  /* ── MAIN ── */
+  .main { margin-left: 220px; flex: 1; height: 100vh; overflow-y: auto; }
+  .screen { display: none; padding: 28px 32px; min-height: 100vh; animation: fadeIn 0.2s ease; }
+  .screen.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ── TOP BAR ── */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 28px;
+  }
+  .page-title { font-family: 'Syne', sans-serif; font-size: 24px; font-weight: 700; letter-spacing: -0.5px; }
+  .page-sub { color: var(--text2); font-size: 13px; margin-top: 2px; }
+  .topbar-right { display: flex; align-items: center; gap: 10px; }
+
+  /* ── BUTTONS ── */
+  .btn {
+    padding: 9px 18px; border-radius: 8px; font-size: 13px;
+    font-family: 'DM Sans', sans-serif; font-weight: 500;
+    cursor: pointer; border: none; transition: all 0.15s;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .btn-primary { background: var(--accent); color: white; }
+  .btn-primary:hover { background: #d4473e; }
+  .btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+  .btn-secondary:hover { background: var(--surface3); }
+  .btn-ghost { background: transparent; color: var(--text2); border: 1px solid var(--border); }
+  .btn-ghost:hover { color: var(--text); border-color: var(--text3); }
+  .btn-sm { padding: 6px 12px; font-size: 12px; }
+
+  /* ── SEARCH / FILTER BAR ── */
+  .filter-bar {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 20px; flex-wrap: wrap;
+  }
+  .search-wrap {
+    flex: 1; min-width: 220px; position: relative;
+  }
+  .search-wrap input {
+    width: 100%; padding: 9px 12px 9px 36px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 8px; color: var(--text); font-size: 13px;
+    font-family: 'DM Sans', sans-serif; outline: none;
+    transition: border-color 0.15s;
+  }
+  .search-wrap input:focus { border-color: var(--accent); }
+  .search-wrap input::placeholder { color: var(--text3); }
+  .search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--text3); font-size: 14px; }
+  .filter-chip {
+    padding: 7px 14px; border-radius: 20px; font-size: 12px;
+    font-weight: 500; cursor: pointer; border: 1px solid var(--border);
+    background: var(--surface2); color: var(--text2); transition: all 0.15s;
+  }
+  .filter-chip:hover, .filter-chip.active { background: var(--surface3); color: var(--text); border-color: var(--accent); }
+  .filter-chip.active { color: var(--accent); }
+  select.filter-select {
+    padding: 7px 12px; background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 8px; color: var(--text2); font-size: 12px;
+    font-family: 'DM Sans', sans-serif; cursor: pointer; outline: none;
+  }
+
+  /* ── TABLE ── */
+  .table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  table { width: 100%; border-collapse: collapse; }
+  thead th {
+    padding: 12px 16px; text-align: left; font-size: 11px;
+    text-transform: uppercase; letter-spacing: 1px; color: var(--text3);
+    font-weight: 500; border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+  thead th:first-child { padding-left: 20px; }
+  tbody tr { border-bottom: 1px solid var(--border); cursor: pointer; transition: background 0.12s; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--surface2); }
+  tbody td { padding: 13px 16px; font-size: 13.5px; }
+  tbody td:first-child { padding-left: 20px; }
+  .lead-name { font-weight: 500; color: var(--text); }
+  .lead-phone { color: var(--text2); font-size: 12.5px; }
+  .source-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 10px; border-radius: 20px; font-size: 11.5px; font-weight: 500;
+  }
+  .source-fb { background: rgba(96, 165, 250, 0.12); color: var(--accent4); }
+  .source-google { background: rgba(244, 167, 66, 0.12); color: var(--accent2); }
+  .source-website { background: rgba(74, 222, 128, 0.12); color: var(--accent3); }
+  .source-twitter { background: rgba(232, 83, 74, 0.12); color: var(--accent); }
+  .source-offline { background: rgba(167, 139, 250, 0.12); color: #a78bfa; }
+  .status-pill {
+    display: inline-block; padding: 3px 10px; border-radius: 20px;
+    font-size: 11.5px; font-weight: 600; letter-spacing: 0.3px;
+  }
+  .s-new { background: rgba(96, 165, 250, 0.15); color: var(--new); }
+  .s-contacted { background: rgba(244, 167, 66, 0.15); color: var(--contacted); }
+  .s-qualified { background: rgba(74, 222, 128, 0.15); color: var(--qualified); }
+  .s-notinterested { background: rgba(232, 83, 74, 0.15); color: var(--notinterested); }
+  .s-closed { background: rgba(167, 139, 250, 0.15); color: var(--closed); }
+  .s-followup { background: rgba(52, 211, 153, 0.15); color: var(--followup); }
+  .time-ago { color: var(--text3); font-size: 12px; }
+  .car-model { font-size: 12.5px; color: var(--text2); }
+  .priority-dot {
+    width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px;
+  }
+  .p-high { background: var(--accent); }
+  .p-med { background: var(--accent2); }
+  .p-low { background: var(--text3); }
+  .action-dots { color: var(--text3); font-size: 16px; padding: 4px 8px; border-radius: 6px; }
+  .action-dots:hover { background: var(--surface3); color: var(--text); }
+
+  /* ── PAGINATION ── */
+  .pagination { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; border-top: 1px solid var(--border); }
+  .pagination-info { font-size: 12px; color: var(--text3); }
+  .pagination-btns { display: flex; gap: 6px; }
+  .pg-btn {
+    width: 30px; height: 30px; border-radius: 6px; display: flex;
+    align-items: center; justify-content: center; font-size: 12px;
+    cursor: pointer; border: 1px solid var(--border);
+    background: var(--surface2); color: var(--text2);
+  }
+  .pg-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
+  .pg-btn:hover:not(.active) { background: var(--surface3); color: var(--text); }
+
+  /* ── DETAIL SCREEN ── */
+  .detail-layout { display: grid; grid-template-columns: 1fr 340px; gap: 20px; }
+  .detail-left { display: flex; flex-direction: column; gap: 16px; }
+  .detail-right { display: flex; flex-direction: column; gap: 16px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 20px;
+  }
+  .card-title {
+    font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 1px; color: var(--text3);
+    margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .detail-hero {
+    display: flex; align-items: center; gap: 16px; margin-bottom: 20px;
+  }
+  .lead-avatar {
+    width: 52px; height: 52px; border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent), #f4a742);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 700; color: white;
+  }
+  .lead-hero-name { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 700; }
+  .lead-hero-meta { color: var(--text2); font-size: 13px; margin-top: 3px; }
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .info-item label { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 1px; }
+  .info-item .val { font-size: 14px; color: var(--text); margin-top: 3px; font-weight: 500; }
+  .divider { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
+  .timeline { display: flex; flex-direction: column; gap: 0; }
+  .tl-item { display: flex; gap: 12px; padding-bottom: 18px; position: relative; }
+  .tl-item:last-child { padding-bottom: 0; }
+  .tl-line {
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .tl-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--accent); flex-shrink: 0; margin-top: 4px;
+    border: 2px solid var(--bg);
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+  .tl-dot.grey { background: var(--text3); box-shadow: 0 0 0 2px var(--text3); }
+  .tl-connector { width: 1px; background: var(--border); flex: 1; margin-top: 4px; }
+  .tl-content { flex: 1; }
+  .tl-action { font-size: 13.5px; font-weight: 500; }
+  .tl-meta { font-size: 11.5px; color: var(--text3); margin-top: 2px; }
+  .tl-note {
+    font-size: 12.5px; color: var(--text2); margin-top: 6px;
+    background: var(--surface2); padding: 8px 12px; border-radius: 8px;
+    border-left: 2px solid var(--accent);
+  }
+  .notes-area {
+    width: 100%; min-height: 80px; background: var(--surface2);
+    border: 1px solid var(--border); border-radius: 8px;
+    color: var(--text); font-family: 'DM Sans', sans-serif;
+    font-size: 13px; padding: 10px 12px; resize: none; outline: none;
+    transition: border-color 0.15s;
+  }
+  .notes-area:focus { border-color: var(--accent); }
+  .status-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .status-toggle {
+    padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 600;
+    cursor: pointer; border: 1.5px solid var(--border);
+    background: transparent; color: var(--text2); transition: all 0.15s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .status-toggle:hover { border-color: var(--text3); color: var(--text); }
+  .status-toggle.selected { border-color: currentColor; }
+  .st-new { color: var(--new); }
+  .st-contacted { color: var(--contacted); }
+  .st-qualified { color: var(--qualified); }
+  .st-notinterested { color: var(--notinterested); }
+  .st-closed { color: var(--closed); }
+  .st-followup { color: var(--followup); }
+  .st-new.selected { background: rgba(96,165,250,0.12); }
+  .st-contacted.selected { background: rgba(244,167,66,0.12); }
+  .st-qualified.selected { background: rgba(74,222,128,0.12); }
+  .st-notinterested.selected { background: rgba(232,83,74,0.12); }
+  .st-closed.selected { background: rgba(167,139,250,0.12); }
+  .st-followup.selected { background: rgba(52,211,153,0.12); }
+
+  /* ── KANBAN ── */
+  .kanban-wrap { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; overflow-x: auto; padding-bottom: 10px; }
+  .kanban-col { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; min-width: 200px; overflow: hidden; }
+  .kanban-header {
+    padding: 12px 14px; display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+  }
+  .kanban-title { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
+  .kanban-count {
+    width: 22px; height: 22px; border-radius: 50%; display: flex;
+    align-items: center; justify-content: center; font-size: 11px; font-weight: 700;
+    background: var(--surface2);
+  }
+  .kanban-body { padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+  .k-card {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px; cursor: pointer;
+    transition: all 0.15s; position: relative; overflow: hidden;
+  }
+  .k-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; }
+  .k-new::before { background: var(--new); }
+  .k-contacted::before { background: var(--contacted); }
+  .k-qualified::before { background: var(--qualified); }
+  .k-notinterested::before { background: var(--notinterested); }
+  .k-closed::before { background: var(--closed); }
+  .k-card:hover { border-color: var(--text3); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+  .k-name { font-size: 13px; font-weight: 500; margin-bottom: 4px; }
+  .k-meta { font-size: 11.5px; color: var(--text3); }
+  .k-source { display: flex; align-items: center; gap: 4px; margin-top: 8px; }
+  .k-dot { width: 6px; height: 6px; border-radius: 50%; }
+  .k-tag { font-size: 11px; color: var(--text3); }
+  .k-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+  .k-date { font-size: 11px; color: var(--text3); }
+  .k-action { font-size: 18px; color: var(--text3); line-height: 1; }
+  .kanban-add { display: flex; align-items: center; gap: 6px; padding: 8px 14px 12px; color: var(--text3); font-size: 12.5px; cursor: pointer; transition: color 0.15s; }
+  .kanban-add:hover { color: var(--text); }
+
+  /* ── DASHBOARD ── */
+  .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+  .stat-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 20px; position: relative; overflow: hidden;
+  }
+  .stat-card::after {
+    content: ''; position: absolute; top: -20px; right: -20px;
+    width: 80px; height: 80px; border-radius: 50%;
+    background: var(--accent-color, var(--accent)); opacity: 0.06;
+  }
+  .stat-label { font-size: 12px; color: var(--text3); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+  .stat-value { font-family: 'Syne', sans-serif; font-size: 30px; font-weight: 700; letter-spacing: -1px; }
+  .stat-delta { font-size: 12px; margin-top: 4px; display: flex; align-items: center; gap: 4px; }
+  .delta-up { color: var(--accent3); }
+  .delta-down { color: var(--accent); }
+  .dash-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .dash-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .chart-area { height: 180px; position: relative; }
+  .bar-chart { display: flex; align-items: flex-end; gap: 8px; height: 140px; padding: 0 4px; }
+  .bar-group { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .bar { width: 100%; border-radius: 4px 4px 0 0; transition: opacity 0.2s; cursor: pointer; }
+  .bar:hover { opacity: 0.8; }
+  .bar-label { font-size: 10px; color: var(--text3); }
+  .donut-wrap { display: flex; align-items: center; justify-content: center; gap: 20px; }
+  .donut-legend { display: flex; flex-direction: column; gap: 8px; }
+  .legend-item { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text2); }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .legend-val { margin-left: auto; font-weight: 600; color: var(--text); font-size: 12px; min-width: 28px; text-align: right; }
+  .funnel-row { display: flex; flex-direction: column; gap: 10px; }
+  .funnel-stage { display: flex; align-items: center; gap: 12px; }
+  .funnel-label { font-size: 12px; color: var(--text2); width: 90px; flex-shrink: 0; }
+  .funnel-bar-wrap { flex: 1; height: 20px; background: var(--surface2); border-radius: 4px; overflow: hidden; position: relative; }
+  .funnel-bar { height: 100%; border-radius: 4px; }
+  .funnel-num { font-size: 12px; color: var(--text3); width: 36px; text-align: right; flex-shrink: 0; }
+  .source-table { width: 100%; }
+  .source-table tr { border-bottom: 1px solid var(--border); }
+  .source-table tr:last-child { border-bottom: none; }
+  .source-table td { padding: 9px 0; font-size: 13px; }
+  .source-table td:last-child { text-align: right; color: var(--text2); font-size: 12px; }
+  .activity-list { display: flex; flex-direction: column; gap: 10px; }
+  .activity-item { display: flex; align-items: flex-start; gap: 10px; }
+  .act-icon {
+    width: 28px; height: 28px; border-radius: 8px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 13px;
+  }
+  .act-text { font-size: 13px; color: var(--text); line-height: 1.4; }
+  .act-time { font-size: 11px; color: var(--text3); margin-top: 2px; }
+  .mini-tag {
+    display: inline-block; padding: 2px 8px; border-radius: 4px;
+    font-size: 11px; font-weight: 500;
+  }
+
+  /* ── AUTOMATION PILL ── */
+  .auto-banner {
+    background: linear-gradient(90deg, rgba(232,83,74,0.12), rgba(244,167,66,0.08));
+    border: 1px solid rgba(232,83,74,0.25); border-radius: 10px;
+    padding: 12px 16px; margin-bottom: 20px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .auto-icon { font-size: 20px; }
+  .auto-text { font-size: 13px; color: var(--text2); }
+  .auto-text strong { color: var(--text); }
+  .ai-badge {
+    margin-left: auto; background: linear-gradient(90deg, var(--accent), var(--accent2));
+    color: white; font-size: 10px; font-weight: 700; padding: 3px 10px;
+    border-radius: 20px; white-space: nowrap; letter-spacing: 0.5px;
+  }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* ── NOTIFICATION DOT ── */
+  .notif { position: relative; }
+  .notif::after {
+    content: ''; position: absolute; top: -3px; right: -3px;
+    width: 7px; height: 7px; background: var(--accent); border-radius: 50%;
+    border: 2px solid var(--surface);
+  }
+
+  /* ── MODAL OVERLAY (shown on row click) ── */
+  .modal-note {
+    display: none; position: fixed; inset: 0; z-index: 200;
+    background: rgba(0,0,0,0.6); backdrop-filter: blur(4px);
+    align-items: center; justify-content: center;
+  }
+  .modal-note.open { display: flex; }
+  .modal-box {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 28px; max-width: 420px; width: 90%;
+    animation: fadeIn 0.2s ease;
+  }
+  .modal-box h3 { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+  .modal-box p { font-size: 13px; color: var(--text2); margin-bottom: 20px; }
+  .modal-close { float: right; background: none; border: none; color: var(--text3); font-size: 20px; cursor: pointer; line-height: 1; }
+  .tag-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+  .tag { padding: 4px 10px; border-radius: 6px; font-size: 12px; background: var(--surface2); color: var(--text2); border: 1px solid var(--border); }
+
+  /* ── INLINE SVG CHARTS ── */
+  svg text { font-family: 'DM Sans', sans-serif; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="logo">
+    <div class="logo-text">Lead<span style="color:var(--accent)">Pilot</span><span class="logo-badge">AI</span></div>
+    <div class="logo-sub">HSR Motors</div>
+  </div>
+  <nav class="nav">
+    <div class="nav-section">Main</div>
+    <div class="nav-item active" onclick="show('listing')">
+      <span class="nav-icon">⊞</span> Lead Listing
+      <span class="nav-badge">23</span>
+    </div>
+    <div class="nav-item" onclick="show('detail')">
+      <span class="nav-icon">◉</span> Lead Details
+    </div>
+    <div class="nav-item" onclick="show('management')">
+      <span class="nav-icon">⬡</span> Lead Management
+    </div>
+    <div class="nav-item notif" onclick="show('dashboard')">
+      <span class="nav-icon">▦</span> Dashboard
+    </div>
+    <div class="nav-section">Tools</div>
+    <div class="nav-item">
+      <span class="nav-icon">✦</span> Automations
+    </div>
+    <div class="nav-item">
+      <span class="nav-icon">✉</span> Campaigns
+    </div>
+    <div class="nav-item">
+      <span class="nav-icon">⚙</span> Settings
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="avatar">AK</div>
+    <div>
+      <div class="user-name">Arjun Kumar</div>
+      <div class="user-role">Sales Manager</div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main">
+
+  <!-- ══════════════ SCREEN 1: LEAD LISTING ══════════════ -->
+  <div class="screen active" id="screen-listing">
+    <div class="topbar">
+      <div>
+        <div class="page-title">Lead Listing</div>
+        <div class="page-sub">All incoming leads across channels · Last synced 2 min ago</div>
+      </div>
+      <div class="topbar-right">
+        <button class="btn btn-ghost btn-sm">⬇ Export</button>
+        <button class="btn btn-secondary btn-sm">⟳ Sync</button>
+        <button class="btn btn-primary btn-sm" onclick="openModal()">＋ Add Lead</button>
+      </div>
+    </div>
+
+    <div class="auto-banner">
+      <span class="auto-icon">🤖</span>
+      <span class="auto-text"><strong>AI Insight:</strong> 4 leads have gone uncontacted for 48+ hours. Auto-follow-up SMS scheduled for 6:00 PM today.</span>
+      <span class="ai-badge">✦ AI PILOT</span>
+    </div>
+
+    <div class="filter-bar">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" placeholder="Search name, phone, car model…">
+      </div>
+      <div class="filter-chip active">All (87)</div>
+      <div class="filter-chip">New (23)</div>
+      <div class="filter-chip">Contacted (31)</div>
+      <div class="filter-chip">Qualified (18)</div>
+      <div class="filter-chip">Closed (15)</div>
+      <select class="filter-select">
+        <option>All Sources</option>
+        <option>Facebook</option>
+        <option>Google</option>
+        <option>Website</option>
+      </select>
+      <select class="filter-select">
+        <option>Sort: Newest</option>
+        <option>Priority: High First</option>
+        <option>Alphabetical</option>
+      </select>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th><input type="checkbox" style="accent-color:var(--accent)"></th>
+            <th>Lead</th>
+            <th>Car Interest</th>
+            <th>Source</th>
+            <th>Status</th>
+            <th>Priority</th>
+            <th>Assigned To</th>
+            <th>Received</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr onclick="show('detail')">
+            <td><input type="checkbox" style="accent-color:var(--accent)"></td>
+            <td>
+              <div class="lead-name">Ravi Shankar</div>
+              <div class="lead-phone">+91 98401 23456</div>
+            </td>
+            <td><div class="car-model">Maruti Swift ZXi</div></td>
+            <td><span class="source-badge source-fb">📘 Facebook</span></td>
+            <td><span class="status-pill s-new">New</span></td>
+            <td><span class="priority-dot p-high"></span>High</td>
+            <td style="font-size:13px;color:var(--text2)">Arjun K.</td>
+            <td><div class="time-ago">2 hrs ago</div></td>
+            <td class="action-dots">···</td>
+          </tr>
+          <tr onclick="show('detail')">
+            <td><input type="checkbox" style="accent-color:var(--accent)"></td>
+            <td>
+              <div class="lead-name">Meera Nair</div>
+              <div class="lead-phone">+91 97002 56789</div>
+            </td>
+            <td><div class="car-model">Hyundai Creta SX</div></td>
+            <td><span class="source-badge source-google">🔍 Google</span></td>
+            <td><span class="status-pill s-contacted">Contacted</span></td>
+            <td><span class="priority-dot p-high"></span>High</td>
+            <td style="font-size:13px;color:var(--text2)">Priya S.</td>
+            <td><div class="time-ago">5 hrs ago</div></td>
+            <td class="action-dots">···</td>
+          </tr>
+          <tr onclick="show('detail')">
+            <td><input type="checkbox" style="accent-color:var(--accent)"></td>
+            <td>
+              <div class="lead-name">Aditya Menon</div>
+              <div class="lead-phone">+91 96335 11222</div>
+            </td>
+            <td><div class="car-model">Tata Nexon EV Max</div></td>
+            <td><span class="source-badge source-website">🌐 Website</span></td>
+            <td><span class="status-pill s-qualified">Qualified</span></td>
+            <td><span class="priority-dot p-med"></span>Medium</td>
+            <td style="font-size:13px;color:var(--text2)">Raj M.</td>
+            <td><div class="time-ago">Yesterday</div></td>
+            <td class="action-dots">···</td>
+          </tr>
+          <tr onclick="show('detail')">
+            <td><input type="checkbox" style="accent-color:var(--accent)"></td>
+            <td>
+              <div class="lead-name">Kavitha Reddy</div>
+              <div class="lead-phone">+91 91234 98765</div>
+            </td>
+            <td><div class="car-model">Honda City 4th Gen</div></td>
+            <td><span class="source-badge source-offline">🏢 Walk-in</span></td>
+            <td><span class="status-pill s-followup">Follow-up</span></td>
+            <td><span class="priority-dot p-med"></span>Medium</td>
+            <td style="font-size:13px;color:var(--text2)">Arjun K.</td>
+            <td><div class="time-ago">2 days ago</div></td>
+            <td class="action-dots">···</td>
+          </tr>
+          <tr onclick="show('detail')">
+            <td><input type="checkbox" style="accent-color:var(--accent)"></td>
+            <td>
+              <div class="lead-name">Suresh Iyer</div>
+              <div class="lead-phone">+91 99887 34321</div>
+            </td>
+            <td><div class="car-model">Kia Seltos GTX+</div></td>
+            <td><span class="source-badge source-twitter">𝕏 Twitter</span></td>
+            <td><span class="status-pill s-notinterested">Not Interested</span></td>
+            <td><span class="priority-dot p-low"></span>Low</td>
+            <td style="font-size:13px;color:var(--text2)">Priya S.</td>
+            <td><div class="time-ago">3 days ago</div></td>
+            <td class="action-dots">···</td>
+          </tr>
+          <tr onclick="show('detail')">
+            <td><input type="checkbox" style="accent-color:var(--accent)"></td>
+            <td>
+              <div class="lead-name">Deepa Krishnan</div>
+              <div class="lead-phone">+91 80123 44556</div>
+            </td>
+            <td><div class="car-model">Toyota Fortuner 4x4</div></td>
+            <td><span class="source-badge source-google">🔍 Google</span></td>
+            <td><span class="status-pill s-closed">Closed ✓</span></td>
+            <td><span class="priority-dot p-high"></span>High</td>
+            <td style="font-size:13px;color:var(--text2)">Raj M.</td>
+            <td><div class="time-ago">5 days ago</div></td>
+            <td class="action-dots">···</td>
+          </tr>
+          <tr onclick="show('detail')">
+            <td><input type="checkbox" style="accent-color:var(--accent)"></td>
+            <td>
+              <div class="lead-name">Vikram Pillai</div>
+              <div class="lead-phone">+91 87654 32109</div>
+            </td>
+            <td><div class="car-model">MG Hector Plus</div></td>
+            <td><span class="source-badge source-fb">📘 Facebook</span></td>
+            <td><span class="status-pill s-new">New</span></td>
+            <td><span class="priority-dot p-high"></span>High</td>
+            <td style="font-size:13px;color:var(--text2)">Unassigned</td>
+            <td><div class="time-ago">1 hr ago</div></td>
+            <td class="action-dots">···</td>
+          </tr>
+          <tr onclick="show('detail')">
+            <td><input type="checkbox" style="accent-color:var(--accent)"></td>
+            <td>
+              <div class="lead-name">Anitha Subramanian</div>
+              <div class="lead-phone">+91 73456 12098</div>
+            </td>
+            <td><div class="car-model">Mahindra XUV700 AX7</div></td>
+            <td><span class="source-badge source-website">🌐 Website</span></td>
+            <td><span class="status-pill s-contacted">Contacted</span></td>
+            <td><span class="priority-dot p-med"></span>Medium</td>
+            <td style="font-size:13px;color:var(--text2)">Arjun K.</td>
+            <td><div class="time-ago">4 hrs ago</div></td>
+            <td class="action-dots">···</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="pagination">
+        <div class="pagination-info">Showing 1–8 of 87 leads</div>
+        <div class="pagination-btns">
+          <div class="pg-btn">‹</div>
+          <div class="pg-btn active">1</div>
+          <div class="pg-btn">2</div>
+          <div class="pg-btn">3</div>
+          <div class="pg-btn">···</div>
+          <div class="pg-btn">11</div>
+          <div class="pg-btn">›</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ SCREEN 2: LEAD DETAILS ══════════════ -->
+  <div class="screen" id="screen-detail">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="btn btn-ghost btn-sm" onclick="show('listing')">← Back</button>
+        <div>
+          <div class="page-title">Lead Details</div>
+          <div class="page-sub">Full profile · contact history · notes</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button class="btn btn-secondary btn-sm">📋 Log Call</button>
+        <button class="btn btn-secondary btn-sm">✉ Send SMS</button>
+        <button class="btn btn-primary btn-sm">📞 Call Now</button>
+      </div>
+    </div>
+
+    <div class="detail-layout">
+      <!-- LEFT -->
+      <div class="detail-left">
+        <div class="card">
+          <div class="detail-hero">
+            <div class="lead-avatar">RS</div>
+            <div>
+              <div class="lead-hero-name">Ravi Shankar</div>
+              <div class="lead-hero-meta">+91 98401 23456 · ravi.shankar@gmail.com</div>
+              <div style="margin-top:8px;display:flex;gap:8px;align-items:center">
+                <span class="status-pill s-new">New</span>
+                <span class="source-badge source-fb" style="font-size:11px">📘 Facebook Ad</span>
+                <span style="font-size:12px;color:var(--accent2)">⬆ High Priority</span>
+              </div>
+            </div>
+            <div style="margin-left:auto">
+              <div style="font-size:11px;color:var(--text3);text-align:right;margin-bottom:4px">AI LEAD SCORE</div>
+              <div style="font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:var(--accent3);text-align:right">84<span style="font-size:14px;color:var(--text3)">/100</span></div>
+            </div>
+          </div>
+          <div class="info-grid">
+            <div class="info-item">
+              <label>Car Interested In</label>
+              <div class="val">Maruti Swift ZXi</div>
+            </div>
+            <div class="info-item">
+              <label>Budget</label>
+              <div class="val">₹8–10 Lakhs</div>
+            </div>
+            <div class="info-item">
+              <label>Purchase Timeline</label>
+              <div class="val">Within 1 Month</div>
+            </div>
+            <div class="info-item">
+              <label>Finance Required</label>
+              <div class="val">Yes – EMI Preferred</div>
+            </div>
+            <div class="info-item">
+              <label>Assigned To</label>
+              <div class="val">Arjun Kumar</div>
+            </div>
+            <div class="info-item">
+              <label>Lead Received</label>
+              <div class="val">Today, 10:34 AM</div>
+            </div>
+          </div>
+          <hr class="divider">
+          <div class="card-title">Update Status</div>
+          <div class="status-row">
+            <button class="status-toggle st-new selected">● New</button>
+            <button class="status-toggle st-contacted" onclick="toggleStatus(this)">● Contacted</button>
+            <button class="status-toggle st-followup" onclick="toggleStatus(this)">● Follow-up</button>
+            <button class="status-toggle st-qualified" onclick="toggleStatus(this)">● Qualified</button>
+            <button class="status-toggle st-notinterested" onclick="toggleStatus(this)">● Not Interested</button>
+            <button class="status-toggle st-closed" onclick="toggleStatus(this)">● Closed</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Notes & Call Remarks
+            <button class="btn btn-primary btn-sm">Save Note</button>
+          </div>
+          <textarea class="notes-area" placeholder="Add your call notes, customer requirements, objections…"></textarea>
+          <div style="margin-top:10px;display:flex;gap:8px">
+            <div class="tag">Test Drive Requested</div>
+            <div class="tag">Price Sensitive</div>
+            <div class="tag">+ Add Tag</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">AI Summary <span style="color:var(--accent);font-size:11px;font-weight:600">✦ Auto-Generated</span></div>
+          <div style="font-size:13.5px;color:var(--text2);line-height:1.7;background:var(--surface2);border-radius:8px;padding:14px;border-left:3px solid var(--accent)">
+            Ravi is a <strong style="color:var(--text)">high-intent buyer</strong> who submitted a Facebook form for the Swift ZXi. Budget aligns with current offers. He prefers EMI and has a 30-day timeline. Recommend: <strong style="color:var(--accent3)">Call today before 6 PM</strong>. Offer the ongoing exchange bonus if he has an old vehicle.
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT -->
+      <div class="detail-right">
+        <div class="card">
+          <div class="card-title">Activity Timeline</div>
+          <div class="timeline">
+            <div class="tl-item">
+              <div class="tl-line">
+                <div class="tl-dot"></div>
+                <div class="tl-connector"></div>
+              </div>
+              <div class="tl-content">
+                <div class="tl-action">Lead Created</div>
+                <div class="tl-meta">Today · 10:34 AM · Facebook Ad #1423</div>
+              </div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-line">
+                <div class="tl-dot grey"></div>
+                <div class="tl-connector"></div>
+              </div>
+              <div class="tl-content">
+                <div class="tl-action">Auto-assigned to Arjun Kumar</div>
+                <div class="tl-meta">Today · 10:34 AM · Round-robin rule</div>
+              </div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-line">
+                <div class="tl-dot grey"></div>
+                <div class="tl-connector"></div>
+              </div>
+              <div class="tl-content">
+                <div class="tl-action">Welcome SMS Sent</div>
+                <div class="tl-meta">Today · 10:35 AM · Auto-pilot</div>
+                <div class="tl-note">"Hi Ravi! Thanks for your interest in Maruti Swift. Our team will call you shortly. — HSR Motors"</div>
+              </div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-line">
+                <div class="tl-dot grey"></div>
+              </div>
+              <div class="tl-content">
+                <div class="tl-action">Awaiting First Contact</div>
+                <div class="tl-meta">⏳ 2 hrs 14 min since lead received</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Quick Actions</div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <button class="btn btn-secondary" style="width:100%;justify-content:flex-start;gap:10px">📞 <span>Call Ravi Shankar</span></button>
+            <button class="btn btn-secondary" style="width:100%;justify-content:flex-start;gap:10px">✉ <span>Send WhatsApp</span></button>
+            <button class="btn btn-secondary" style="width:100%;justify-content:flex-start;gap:10px">📅 <span>Schedule Test Drive</span></button>
+            <button class="btn btn-secondary" style="width:100%;justify-content:flex-start;gap:10px">🔁 <span>Re-assign Lead</span></button>
+            <button class="btn btn-secondary" style="width:100%;justify-content:flex-start;gap:10px;color:var(--notinterested)">🗑 <span style="color:var(--text2)">Mark Not Interested</span></button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Similar Leads Nearby</div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div>
+                <div style="font-size:13px;font-weight:500">Pradeep G.</div>
+                <div style="font-size:11.5px;color:var(--text3)">Swift VXi · Facebook</div>
+              </div>
+              <span class="status-pill s-contacted" style="font-size:11px">Contacted</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div>
+                <div style="font-size:13px;font-weight:500">Sneha D.</div>
+                <div style="font-size:11.5px;color:var(--text3)">Swift ZXi · Google</div>
+              </div>
+              <span class="status-pill s-qualified" style="font-size:11px">Qualified</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ SCREEN 3: LEAD MANAGEMENT (KANBAN) ══════════════ -->
+  <div class="screen" id="screen-management">
+    <div class="topbar">
+      <div>
+        <div class="page-title">Lead Management</div>
+        <div class="page-sub">Kanban pipeline view — drag & drop to update status</div>
+      </div>
+      <div class="topbar-right">
+        <button class="btn btn-ghost btn-sm">⊞ Table View</button>
+        <button class="btn btn-secondary btn-sm">▤ Kanban View</button>
+        <button class="btn btn-primary btn-sm" onclick="openModal()">＋ Add Lead</button>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <div class="search-wrap" style="max-width:260px">
+        <span class="search-icon">🔍</span>
+        <input type="text" placeholder="Filter leads…">
+      </div>
+      <div class="filter-chip active">All Team</div>
+      <div class="filter-chip">Arjun K.</div>
+      <div class="filter-chip">Priya S.</div>
+      <div class="filter-chip">Raj M.</div>
+      <select class="filter-select">
+        <option>All Sources</option>
+        <option>Facebook</option>
+        <option>Google</option>
+      </select>
+    </div>
+
+    <div class="kanban-wrap">
+      <!-- NEW -->
+      <div class="kanban-col">
+        <div class="kanban-header">
+          <div class="kanban-title" style="color:var(--new)">● New</div>
+          <div class="kanban-count" style="color:var(--new)">23</div>
+        </div>
+        <div class="kanban-body">
+          <div class="k-card k-new" onclick="show('detail')">
+            <div class="k-name">Ravi Shankar</div>
+            <div class="k-meta">Swift ZXi · ₹8–10L</div>
+            <div class="k-source"><div class="k-dot" style="background:var(--accent4)"></div><span class="k-tag">Facebook</span></div>
+            <div class="k-footer"><div class="k-date">2 hrs ago</div><div class="k-action" style="font-size:14px;color:var(--accent2)">⬆</div></div>
+          </div>
+          <div class="k-card k-new" onclick="show('detail')">
+            <div class="k-name">Vikram Pillai</div>
+            <div class="k-meta">MG Hector · ₹15–18L</div>
+            <div class="k-source"><div class="k-dot" style="background:var(--accent4)"></div><span class="k-tag">Facebook</span></div>
+            <div class="k-footer"><div class="k-date">1 hr ago</div><div class="k-action" style="font-size:14px;color:var(--accent2)">⬆</div></div>
+          </div>
+          <div class="k-card k-new" onclick="show('detail')">
+            <div class="k-name">Karthik R.</div>
+            <div class="k-meta">Creta · ₹12–14L</div>
+            <div class="k-source"><div class="k-dot" style="background:var(--accent2)"></div><span class="k-tag">Google</span></div>
+            <div class="k-footer"><div class="k-date">3 hrs ago</div><div class="k-action"></div></div>
+          </div>
+        </div>
+        <div class="kanban-add">＋ Add lead</div>
+      </div>
+
+      <!-- CONTACTED -->
+      <div class="kanban-col">
+        <div class="kanban-header">
+          <div class="kanban-title" style="color:var(--contacted)">● Contacted</div>
+          <div class="kanban-count" style="color:var(--contacted)">31</div>
+        </div>
+        <div class="kanban-body">
+          <div class="k-card k-contacted" onclick="show('detail')">
+            <div class="k-name">Meera Nair</div>
+            <div class="k-meta">Hyundai Creta · ₹12L</div>
+            <div class="k-source"><div class="k-dot" style="background:var(--accent2)"></div><span class="k-tag">Google</span></div>
+            <div class="k-footer"><div class="k-date">Follow-up: Tomorrow</div><div class="k-action">📞</div></div>
+          </div>
+          <div class="k-card k-contacted" onclick="show('detail')">
+            <div class="k-name">Anitha S.</div>
+            <div class="k-meta">XUV700 · ₹20–24L</div>
+            <div class="k-source"><div class="k-dot" style="background:var(--accent3)"></div><span class="k-tag">Website</span></div>
+            <div class="k-footer"><div class="k-date">4 hrs ago</div><div class="k-action">📅</div></div>
+          </div>
+          <div class="k-card k-contacted" onclick="show('detail')">
+            <div class="k-name">Ramesh K.</div>
+            <div class="k-meta">Nexon EV · ₹14–16L</div>
+            <div class="k-source"><div class="k-dot" style="background:var(--accent4)"></div><span class="k-tag">Facebook</span></div>
+            <div class="k-footer"><div class="k-date">Yesterday</div><div class="k-action">📞</div></div>
+          </div>
+        </div>
+        <div class="kanban-add">＋ Add lead</div>
+      </div>
+
+      <!-- QUALIFIED -->
+      <div class="kanban-col">
+        <div class="kanban-header">
+          <div class="kanban-title" style="color:var(--qualified)">● Qualified</div>
+          <div class="kanban-count" style="color:var(--qualified)">18</div>
+        </div>
+        <div class="kanban-body">
+          <div class="k-card k-qualified" onclick="show('detail')">
+            <div class="k-name">Aditya Menon</div>
+            <div class="k-meta">Nexon EV Max · ₹16L</div>
+            <div class="k-source"><div class="k-dot" style="background:var(--accent3)"></div><span class="k-tag">Website</span></div>
+            <div class="k-footer"><div class="k-date">TD: Mar 20</div><div class="k-action">✅</div></div>
+          </div>
+          <div class="k-card k-qualified" onclick="show('detail')">
+            <div class="k-name">Pooja L.</div>
+            <div class="k-meta">City 4th Gen · ₹11L</div>
+            <div class="k-source"><div class="k-dot" style="background:var(--accent2)"></div><span class="k-tag">Google</span></div>
+            <div class="k-footer"><div class="k-date">Quote sent</div><div class="k-action">📋</div></div>
+          </div>
+        </div>
+        <div class="kanban-add">＋ Add lead</div>
+      </div>
+
+      <!-- NOT INTERESTED -->
+      <div class="kanban-col">
+        <div class="kanban-header">
+          <div class="kanban-title" style="color:var(--notinterested)">● Not Interested</div>
+          <div class="kanban-count" style="color:var(--notinterested)">11</div>
+        </div>
+        <div class="kanban-body">
+          <div class="k-card k-notinterested" onclick="show('detail')">
+            <div class="k-name">Suresh Iyer</div>
+            <div class="k-meta">Seltos GTX+ · Price</div>
+            <div class="k-source"><div class="k-dot" style="background:var(--accent)"></div><span class="k-tag">Twitter</span></div>
+            <div class="k-footer"><div class="k-date">3 days ago</div><div class="k-action">🔄</div></div>
+          </div>
+        </div>
+        <div class="kanban-add">＋ Add lead</div>
+      </div>
+
+      <!-- CLOSED -->
+      <div class="kanban-col">
+        <div class="kanban-header">
+          <div class="kanban-title" style="color:var(--closed)">● Closed / Won</div>
+          <div class="kanban-count" style="color:var(--closed)">15</div>
+        </div>
+        <div class="kanban-body">
+          <div class="k-card k-closed" onclick="show('detail')">
+            <div class="k-name">Deepa Krishnan</div>
+            <div class="k-meta">Fortuner 4x4 · ₹37L ✓</div>
+            <div class="k-source"><div class="k-dot" style="background:var(--accent2)"></div><span class="k-tag">Google</span></div>
+            <div class="k-footer"><div class="k-date">Booked: Mar 13</div><div class="k-action">🏆</div></div>
+          </div>
+          <div class="k-card k-closed" onclick="show('detail')">
+            <div class="k-name">Nandini V.</div>
+            <div class="k-meta">Baleno Alpha · ₹9L ✓</div>
+            <div class="k-source"><div class="k-dot" style="background:var(--accent4)"></div><span class="k-tag">Facebook</span></div>
+            <div class="k-footer"><div class="k-date">Booked: Mar 10</div><div class="k-action">🏆</div></div>
+          </div>
+        </div>
+        <div class="kanban-add">＋ Add lead</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ SCREEN 4: DASHBOARD ══════════════ -->
+  <div class="screen" id="screen-dashboard">
+    <div class="topbar">
+      <div>
+        <div class="page-title">Dashboard</div>
+        <div class="page-sub">Business Manager view · March 2025</div>
+      </div>
+      <div class="topbar-right">
+        <select class="filter-select">
+          <option>This Month</option>
+          <option>This Week</option>
+          <option>Last 3 Months</option>
+        </select>
+        <button class="btn btn-ghost btn-sm">⬇ Export Report</button>
+      </div>
+    </div>
+
+    <!-- STAT CARDS -->
+    <div class="stats-row">
+      <div class="stat-card" style="--accent-color:var(--accent4)">
+        <div class="stat-label">Total Leads</div>
+        <div class="stat-value" style="color:var(--accent4)">247</div>
+        <div class="stat-delta delta-up">↑ 18% vs last month</div>
+      </div>
+      <div class="stat-card" style="--accent-color:var(--accent3)">
+        <div class="stat-label">Qualified Leads</div>
+        <div class="stat-value" style="color:var(--accent3)">81</div>
+        <div class="stat-delta delta-up">↑ 11% vs last month</div>
+      </div>
+      <div class="stat-card" style="--accent-color:var(--closed)">
+        <div class="stat-label">Cars Booked</div>
+        <div class="stat-value" style="color:var(--closed)">34</div>
+        <div class="stat-delta delta-up">↑ 6 vs last month</div>
+      </div>
+      <div class="stat-card" style="--accent-color:var(--accent2)">
+        <div class="stat-label">Conversion Rate</div>
+        <div class="stat-value" style="color:var(--accent2)">13.8%</div>
+        <div class="stat-delta delta-down">↓ 1.2% vs last month</div>
+      </div>
+    </div>
+
+    <!-- ROW 1 -->
+    <div class="dash-grid" style="margin-bottom:16px">
+      <div class="card">
+        <div class="card-title">Leads by Day (This Month)</div>
+        <div style="display:flex;align-items:flex-end;gap:5px;height:130px;padding:0 4px">
+          <!-- SVG bar chart -->
+          <svg width="100%" height="130" viewBox="0 0 580 130" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#e8534a"/>
+                <stop offset="100%" stop-color="#f4a742"/>
+              </linearGradient>
+            </defs>
+            <!-- bars representing ~18 days -->
+            <rect x="0"  y="90" width="26" height="40" rx="3" fill="#1c1e27"/>
+            <rect x="30" y="70" width="26" height="60" rx="3" fill="url(#barGrad)" opacity="0.7"/>
+            <rect x="60" y="80" width="26" height="50" rx="3" fill="#1c1e27"/>
+            <rect x="90" y="50" width="26" height="80" rx="3" fill="url(#barGrad)" opacity="0.8"/>
+            <rect x="120" y="75" width="26" height="55" rx="3" fill="#1c1e27"/>
+            <rect x="150" y="45" width="26" height="85" rx="3" fill="url(#barGrad)"/>
+            <rect x="180" y="65" width="26" height="65" rx="3" fill="#1c1e27"/>
+            <rect x="210" y="55" width="26" height="75" rx="3" fill="url(#barGrad)" opacity="0.75"/>
+            <rect x="240" y="40" width="26" height="90" rx="3" fill="url(#barGrad)"/>
+            <rect x="270" y="60" width="26" height="70" rx="3" fill="#1c1e27"/>
+            <rect x="300" y="35" width="26" height="95" rx="3" fill="url(#barGrad)"/>
+            <rect x="330" y="55" width="26" height="75" rx="3" fill="#1c1e27"/>
+            <rect x="360" y="45" width="26" height="85" rx="3" fill="url(#barGrad)" opacity="0.8"/>
+            <rect x="390" y="30" width="26" height="100" rx="3" fill="url(#barGrad)"/>
+            <rect x="420" y="50" width="26" height="80" rx="3" fill="#1c1e27"/>
+            <rect x="450" y="20" width="26" height="110" rx="3" fill="url(#barGrad)"/>
+            <rect x="480" y="40" width="26" height="90" rx="3" fill="url(#barGrad)" opacity="0.6"/>
+            <rect x="510" y="55" width="26" height="75" rx="3" fill="#1c1e27" opacity="0.4"/>
+            <!-- x-axis labels -->
+            <text x="13" y="126" font-size="9" fill="#5a5e75" text-anchor="middle">1</text>
+            <text x="133" y="126" font-size="9" fill="#5a5e75" text-anchor="middle">5</text>
+            <text x="253" y="126" font-size="9" fill="#5a5e75" text-anchor="middle">9</text>
+            <text x="373" y="126" font-size="9" fill="#5a5e75" text-anchor="middle">13</text>
+            <text x="463" y="126" font-size="9" fill="#5a5e75" text-anchor="middle">16</text>
+            <text x="523" y="126" font-size="9" fill="#5a5e75" text-anchor="middle">18</text>
+          </svg>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Leads by Source</div>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-top:4px">
+          <div class="funnel-stage">
+            <div class="funnel-label" style="font-size:12px;color:var(--text2)">📘 Facebook</div>
+            <div class="funnel-bar-wrap"><div class="funnel-bar" style="width:78%;background:var(--accent4)"></div></div>
+            <div class="funnel-num">93</div>
+          </div>
+          <div class="funnel-stage">
+            <div class="funnel-label" style="font-size:12px;color:var(--text2)">🔍 Google</div>
+            <div class="funnel-bar-wrap"><div class="funnel-bar" style="width:62%;background:var(--accent2)"></div></div>
+            <div class="funnel-num">74</div>
+          </div>
+          <div class="funnel-stage">
+            <div class="funnel-label" style="font-size:12px;color:var(--text2)">🌐 Website</div>
+            <div class="funnel-bar-wrap"><div class="funnel-bar" style="width:45%;background:var(--accent3)"></div></div>
+            <div class="funnel-num">54</div>
+          </div>
+          <div class="funnel-stage">
+            <div class="funnel-label" style="font-size:12px;color:var(--text2)">🏢 Walk-in</div>
+            <div class="funnel-bar-wrap"><div class="funnel-bar" style="width:18%;background:#a78bfa"></div></div>
+            <div class="funnel-num">21</div>
+          </div>
+          <div class="funnel-stage">
+            <div class="funnel-label" style="font-size:12px;color:var(--text2)">𝕏 Twitter</div>
+            <div class="funnel-bar-wrap"><div class="funnel-bar" style="width:4%;background:var(--accent)"></div></div>
+            <div class="funnel-num">5</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ROW 2 -->
+    <div class="dash-grid-3">
+      <div class="card">
+        <div class="card-title">Lead Funnel</div>
+        <div class="funnel-row" style="gap:8px">
+          <div class="funnel-stage">
+            <div class="funnel-label">Total</div>
+            <div class="funnel-bar-wrap"><div class="funnel-bar" style="width:100%;background:var(--accent4)"></div></div>
+            <div class="funnel-num">247</div>
+          </div>
+          <div class="funnel-stage">
+            <div class="funnel-label">Contacted</div>
+            <div class="funnel-bar-wrap"><div class="funnel-bar" style="width:72%;background:var(--accent2)"></div></div>
+            <div class="funnel-num">178</div>
+          </div>
+          <div class="funnel-stage">
+            <div class="funnel-label">Qualified</div>
+            <div class="funnel-bar-wrap"><div class="funnel-bar" style="width:33%;background:var(--accent3)"></div></div>
+            <div class="funnel-num">81</div>
+          </div>
+          <div class="funnel-stage">
+            <div class="funnel-label">Test Drives</div>
+            <div class="funnel-bar-wrap"><div class="funnel-bar" style="width:22%;background:var(--closed)"></div></div>
+            <div class="funnel-num">54</div>
+          </div>
+          <div class="funnel-stage">
+            <div class="funnel-label">Booked</div>
+            <div class="funnel-bar-wrap"><div class="funnel-bar" style="width:14%;background:var(--accent)"></div></div>
+            <div class="funnel-num">34</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Team Performance</div>
+        <table style="width:100%;border-collapse:collapse">
+          <thead>
+            <tr>
+              <th style="font-size:10px;color:var(--text3);text-align:left;padding-bottom:8px;text-transform:uppercase;letter-spacing:1px">Agent</th>
+              <th style="font-size:10px;color:var(--text3);text-align:right;padding-bottom:8px;text-transform:uppercase;letter-spacing:1px">Leads</th>
+              <th style="font-size:10px;color:var(--text3);text-align:right;padding-bottom:8px;text-transform:uppercase;letter-spacing:1px">Closed</th>
+              <th style="font-size:10px;color:var(--text3);text-align:right;padding-bottom:8px;text-transform:uppercase;letter-spacing:1px">Rate</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="border-top:1px solid var(--border)">
+              <td style="padding:8px 0;font-size:13px;font-weight:500">Arjun K.</td>
+              <td style="padding:8px 0;font-size:13px;text-align:right;color:var(--text2)">86</td>
+              <td style="padding:8px 0;font-size:13px;text-align:right;color:var(--accent3)">14</td>
+              <td style="padding:8px 0;font-size:13px;text-align:right;color:var(--accent3)">16.3%</td>
+            </tr>
+            <tr style="border-top:1px solid var(--border)">
+              <td style="padding:8px 0;font-size:13px;font-weight:500">Priya S.</td>
+              <td style="padding:8px 0;font-size:13px;text-align:right;color:var(--text2)">91</td>
+              <td style="padding:8px 0;font-size:13px;text-align:right;color:var(--accent3)">12</td>
+              <td style="padding:8px 0;font-size:13px;text-align:right;color:var(--accent2)">13.2%</td>
+            </tr>
+            <tr style="border-top:1px solid var(--border)">
+              <td style="padding:8px 0;font-size:13px;font-weight:500">Raj M.</td>
+              <td style="padding:8px 0;font-size:13px;text-align:right;color:var(--text2)">70</td>
+              <td style="padding:8px 0;font-size:13px;text-align:right;color:var(--accent)">8</td>
+              <td style="padding:8px 0;font-size:13px;text-align:right;color:var(--accent)">11.4%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Recent Activity</div>
+        <div class="activity-list">
+          <div class="activity-item">
+            <div class="act-icon" style="background:rgba(74,222,128,0.12)">✅</div>
+            <div>
+              <div class="act-text">Deepa K. — <strong>Booked</strong> Fortuner</div>
+              <div class="act-time">10 min ago · Raj M.</div>
+            </div>
+          </div>
+          <div class="activity-item">
+            <div class="act-icon" style="background:rgba(96,165,250,0.12)">📞</div>
+            <div>
+              <div class="act-text">Meera N. status → <strong>Contacted</strong></div>
+              <div class="act-time">34 min ago · Priya S.</div>
+            </div>
+          </div>
+          <div class="activity-item">
+            <div class="act-icon" style="background:rgba(244,167,66,0.12)">📅</div>
+            <div>
+              <div class="act-text">Aditya M. — Test Drive <strong>Scheduled</strong></div>
+              <div class="act-time">1 hr ago · Arjun K.</div>
+            </div>
+          </div>
+          <div class="activity-item">
+            <div class="act-icon" style="background:rgba(232,83,74,0.12)">🤖</div>
+            <div>
+              <div class="act-text"><strong>4 leads</strong> auto-SMS follow-up sent</div>
+              <div class="act-time">2 hrs ago · AI Pilot</div>
+            </div>
+          </div>
+          <div class="activity-item">
+            <div class="act-icon" style="background:rgba(167,139,250,0.12)">📋</div>
+            <div>
+              <div class="act-text">Vikram P. — New lead from <strong>Facebook</strong></div>
+              <div class="act-time">2 hrs ago · Auto-assigned</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end main -->
+
+<!-- ══════ ADD LEAD MODAL ══════ -->
+<div class="modal-note" id="addModal" onclick="closeModal(event)">
+  <div class="modal-box">
+    <button class="modal-close" onclick="document.getElementById('addModal').classList.remove('open')">✕</button>
+    <h3>Add New Lead</h3>
+    <p>Manually create a lead or capture from offline source</p>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <input type="text" placeholder="Full Name *" style="padding:9px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;width:100%">
+      <input type="text" placeholder="Phone Number *" style="padding:9px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;width:100%">
+      <input type="text" placeholder="Car Model Interested In" style="padding:9px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;width:100%">
+      <div style="display:flex;gap:10px">
+        <select style="flex:1;padding:9px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text2);font-family:'DM Sans',sans-serif;font-size:13px;outline:none">
+          <option>Lead Source…</option>
+          <option>Facebook</option>
+          <option>Google</option>
+          <option>Website</option>
+          <option>Walk-in</option>
+          <option>Event</option>
+        </select>
+        <select style="flex:1;padding:9px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text2);font-family:'DM Sans',sans-serif;font-size:13px;outline:none">
+          <option>Assign To…</option>
+          <option>Arjun Kumar</option>
+          <option>Priya S.</option>
+          <option>Raj M.</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;padding:11px">＋ Create Lead</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  function show(screen) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('screen-' + screen).classList.add('active');
+    const map = { listing: 0, detail: 1, management: 2, dashboard: 3 };
+    document.querySelectorAll('.nav-item')[map[screen]]?.classList.add('active');
+  }
+  function openModal() {
+    document.getElementById('addModal').classList.add('open');
+  }
+  function closeModal(e) {
+    if (e.target === document.getElementById('addModal')) {
+      document.getElementById('addModal').classList.remove('open');
+    }
+  }
+  function toggleStatus(btn) {
+    document.querySelectorAll('.status-toggle').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+  }
+</script>
+</body>
+</html>
